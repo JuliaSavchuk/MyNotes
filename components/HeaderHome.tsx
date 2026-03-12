@@ -2,7 +2,7 @@ import { api } from "@/convex/_generated/api";
 import useTheme, { ColorScheme } from "@/hooks/useTheme";
 import { useAuthActions } from "@convex-dev/auth/react";
 import { Ionicons } from "@expo/vector-icons";
-import { useRoute } from "@react-navigation/native";
+import { LinearGradient } from "expo-linear-gradient";
 import { useQuery } from "convex/react";
 import { useRouter } from "expo-router";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
@@ -26,14 +26,25 @@ export const Header = ({ totalNotes, completedNotes }: HeaderProps) => {
 
   const currentUser = useQuery(api.users.currentUser);
 
-  const progressPercentage = 0;
+  const progressPercentage =
+    totalNotes === 0 ? 0 : Math.round((completedNotes / totalNotes) * 100);
 
   return (
-    <View style={styles.header}>
+    <LinearGradient
+      colors={colors.gradients.background}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={styles.header}
+    >
       <View style={styles.titleContainer}>
-        <View style={styles.iconContainer}>
+        <LinearGradient
+          colors={colors.gradients.primary}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.iconContainer}
+        >
           <Ionicons name="flash-outline" size={28} color="#fff" />
-        </View>
+        </LinearGradient>
 
         <View style={styles.titleTextContainer}>
           <Text style={styles.title}>Today&apos;s Tasks</Text>
@@ -41,24 +52,28 @@ export const Header = ({ totalNotes, completedNotes }: HeaderProps) => {
             {completedNotes} of {totalNotes} completed
           </Text>
         </View>
+
         <TouchableOpacity onPress={handleSignOut}>
           <Ionicons name="exit-outline" size={24} color="red" />
         </TouchableOpacity>
       </View>
 
-      <Text style={{ color: colors.text }}>{currentUser?.email}</Text>
+      <Text style={styles.email}>{currentUser?.email}</Text>
 
       <View style={styles.progressContainer}>
         <View style={styles.progressBarContainer}>
           <View style={styles.progressBar}>
-            <View
+            <LinearGradient
+              colors={colors.gradients.success}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
               style={[styles.progressFill, { width: `${progressPercentage}%` }]}
             />
           </View>
           <Text style={styles.progressText}>{progressPercentage}%</Text>
         </View>
       </View>
-    </View>
+    </LinearGradient>
   );
 };
 
@@ -80,7 +95,6 @@ const createStyles = (colors: ColorScheme) =>
       justifyContent: "center" as const,
       alignItems: "center" as const,
       marginRight: 16,
-      backgroundColor: colors.primary,
     },
     titleTextContainer: {
       flex: 1,
@@ -96,6 +110,10 @@ const createStyles = (colors: ColorScheme) =>
       fontSize: 17,
       fontWeight: "500" as const,
       color: colors.textMuted,
+    },
+    email: {
+      color: colors.textMuted,
+      marginBottom: 8,
     },
     progressContainer: {
       marginTop: 8,
@@ -115,7 +133,6 @@ const createStyles = (colors: ColorScheme) =>
     progressFill: {
       height: "100%" as const,
       borderRadius: 6,
-      backgroundColor: colors.success,
     },
     progressText: {
       fontSize: 16,

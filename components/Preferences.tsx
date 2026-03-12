@@ -1,5 +1,6 @@
 import useTheme, { ColorScheme } from "@/hooks/useTheme";
 import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { useState } from "react";
 import { StyleSheet, Switch, Text, View } from "react-native";
 
@@ -8,75 +9,73 @@ const Preferences = () => {
   const [isNotificationsEnabled, setIsNotificationsEnabled] = useState(true);
 
   const { isDarkMode, toggleDarkMode, colors } = useTheme();
-  const settingsStyles = createSettingsStyles(colors);
+  const styles = createSettingsStyles(colors);
+
+  const settingItems = [
+    {
+      icon: "moon" as const,
+      label: "Dark Mode",
+      gradient: colors.gradients.primary,
+      value: isDarkMode,
+      onChange: toggleDarkMode,
+      trackColor: colors.primary,
+    },
+    {
+      icon: "notifications" as const,
+      label: "Notifications",
+      gradient: colors.gradients.warning,
+      value: isNotificationsEnabled,
+      onChange: () => setIsNotificationsEnabled((v) => !v),
+      trackColor: colors.warning,
+    },
+    {
+      icon: "sync" as const,
+      label: "Auto Sync",
+      gradient: colors.gradients.success,
+      value: isAutoSync,
+      onChange: () => setIsAutoSync((v) => !v),
+      trackColor: colors.success,
+    },
+  ];
 
   return (
-    <View style={settingsStyles.section}>
-      <Text style={settingsStyles.sectionTitle}>Preferences</Text>
+    <LinearGradient
+      colors={colors.gradients.surface}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={styles.section}
+    >
+      <Text style={styles.sectionTitle}>Preferences</Text>
 
-      {/* DARK MODE */}
-      <View style={settingsStyles.settingItem}>
-        <View style={settingsStyles.settingLeft}>
-          <View style={settingsStyles.settingIcon}>
-            <Ionicons name="moon" size={18} color="#fff" />
+      {settingItems.map((item, index) => (
+        <View
+          key={item.label}
+          style={[
+            styles.settingItem,
+            index === settingItems.length - 1 && { borderBottomWidth: 0 },
+          ]}
+        >
+          <View style={styles.settingLeft}>
+            <LinearGradient
+              colors={item.gradient}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.settingIcon}
+            >
+              <Ionicons name={item.icon} size={18} color="#fff" />
+            </LinearGradient>
+            <Text style={styles.settingText}>{item.label}</Text>
           </View>
-          <Text style={settingsStyles.settingText}>Dark Mode</Text>
+          <Switch
+            value={item.value}
+            onValueChange={item.onChange}
+            thumbColor={"#fff"}
+            trackColor={{ false: colors.border, true: item.trackColor }}
+            ios_backgroundColor={colors.border}
+          />
         </View>
-        <Switch
-          value={isDarkMode}
-          onValueChange={toggleDarkMode}
-          thumbColor={"#fff"}
-          trackColor={{ false: colors.border, true: colors.primary }}
-          ios_backgroundColor={colors.border}
-        />
-      </View>
-
-      {/* NOTIFICATONS */}
-      <View style={settingsStyles.settingItem}>
-        <View style={settingsStyles.settingLeft}>
-          <View
-            style={[
-              settingsStyles.settingIcon,
-              { backgroundColor: colors.warning },
-            ]}
-          >
-            <Ionicons name="notifications" size={18} color="#fff" />
-          </View>
-          <Text style={settingsStyles.settingText}>Notifications</Text>
-        </View>
-        <Switch
-          value={isNotificationsEnabled}
-          onValueChange={() =>
-            setIsNotificationsEnabled(!isNotificationsEnabled)
-          }
-          thumbColor={"#fff"}
-          trackColor={{ false: colors.border, true: colors.warning }}
-          ios_backgroundColor={colors.border}
-        />
-      </View>
-
-      {/* AUTO-SYNC */}
-      <View style={settingsStyles.settingItem}>
-        <View style={settingsStyles.settingLeft}>
-          <View
-            style={[
-              settingsStyles.settingIcon,
-              { backgroundColor: colors.success },
-            ]}
-          >
-            <Ionicons name="notifications" size={18} color="#fff" />
-          </View>
-          <Text style={settingsStyles.settingText}>Auto Sync</Text>
-        </View>
-        <Switch
-          value={isAutoSync}
-          onValueChange={() => setIsAutoSync(!isAutoSync)}
-          thumbColor={"#fff"}
-          trackColor={{ false: colors.border, true: colors.success }}
-          ios_backgroundColor={colors.border}
-        />
-      </View>
-    </View>
+      ))}
+    </LinearGradient>
   );
 };
 
@@ -85,7 +84,6 @@ export default Preferences;
 const createSettingsStyles = (colors: ColorScheme) =>
   StyleSheet.create({
     section: {
-      backgroundColor: colors.surface,
       borderRadius: 16,
       padding: 20,
       shadowColor: colors.shadow,
@@ -119,7 +117,6 @@ const createSettingsStyles = (colors: ColorScheme) =>
       borderRadius: 10,
       justifyContent: "center" as const,
       alignItems: "center" as const,
-      backgroundColor: colors.primary,
     },
     settingText: {
       fontSize: 16,

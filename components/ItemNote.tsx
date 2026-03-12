@@ -5,14 +5,16 @@ import { useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { LinearGradient } from "expo-linear-gradient";
+import { CategoryBadge } from "@/components/CategoryPicker";
 
 interface ItemNoteProps {
   title: string;
   isCompleted: boolean;
   id: Id<"notes">;
+  category?: string;
 }
 
-export function ItemNote({ title, isCompleted, id }: ItemNoteProps) {
+export function ItemNote({ title, isCompleted, id, category }: ItemNoteProps) {
   const { colors } = useTheme();
   const styles = createStyles(colors);
 
@@ -21,13 +23,16 @@ export function ItemNote({ title, isCompleted, id }: ItemNoteProps) {
 
   return (
     <View style={styles.todoItemWrapper}>
-      <View style={styles.todoItem}>
+      <LinearGradient
+        colors={colors.gradients.surface}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.todoItem}
+      >
         <TouchableOpacity
           style={styles.checkbox}
           activeOpacity={0.7}
-          onPress={async () => {
-            await toggleNote({ id });
-          }}
+          onPress={async () => await toggleNote({ id })}
         >
           <View
             style={[
@@ -58,11 +63,11 @@ export function ItemNote({ title, isCompleted, id }: ItemNoteProps) {
             {title}
           </Text>
 
-          <View style={styles.todoActions}>
+          <View style={styles.todoFooter}>
+            <CategoryBadge category={category} />
+
             <TouchableOpacity
-              onPress={async () => {
-                await deleteNote({ id });
-              }}
+              onPress={async () => await deleteNote({ id })}
               activeOpacity={0.8}
             >
               <LinearGradient
@@ -76,7 +81,7 @@ export function ItemNote({ title, isCompleted, id }: ItemNoteProps) {
             </TouchableOpacity>
           </View>
         </View>
-      </View>
+      </LinearGradient>
     </View>
   );
 }
@@ -84,7 +89,7 @@ export function ItemNote({ title, isCompleted, id }: ItemNoteProps) {
 const createStyles = (colors: ColorScheme) =>
   StyleSheet.create({
     todoItemWrapper: {
-      marginVertical: 12,
+      marginVertical: 6,
     },
     todoItem: {
       flexDirection: "row" as const,
@@ -92,14 +97,10 @@ const createStyles = (colors: ColorScheme) =>
       padding: 20,
       borderRadius: 20,
       shadowColor: "#000",
-      shadowOffset: {
-        width: 0,
-        height: 4,
-      },
+      shadowOffset: { width: 0, height: 4 },
       shadowOpacity: 0.1,
       shadowRadius: 8,
       elevation: 8,
-      backgroundColor: colors.surface,
     },
     checkbox: {
       marginRight: 16,
@@ -120,19 +121,19 @@ const createStyles = (colors: ColorScheme) =>
       fontSize: 17,
       lineHeight: 24,
       fontWeight: "500" as const,
-      marginBottom: 16,
+      marginBottom: 12,
       color: colors.text,
     },
-    todoActions: {
+    todoFooter: {
       flexDirection: "row" as const,
-      gap: 12,
+      alignItems: "center" as const,
+      justifyContent: "space-between" as const,
     },
     actionButton: {
-      width: 40,
-      height: 40,
-      borderRadius: 20,
+      width: 36,
+      height: 36,
+      borderRadius: 18,
       justifyContent: "center" as const,
       alignItems: "center" as const,
-      backgroundColor: colors.danger,
     },
   });

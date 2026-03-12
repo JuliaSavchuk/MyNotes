@@ -3,51 +3,60 @@ import Preferences from "@/components/Preferences";
 import ProgressStats from "@/components/ProgressStats";
 import useTheme, { ColorScheme } from "@/hooks/useTheme";
 import { Ionicons } from "@expo/vector-icons";
-import { ScrollView, Text, View } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const SettingsScreen = () => {
   const { colors } = useTheme();
-
-  const settingsStyles = createSettingsStyles(colors);
-
-  // TODO: Add settings functionality
+  const styles = createSettingsStyles(colors);
 
   return (
-    <SafeAreaView style={settingsStyles.safeArea}>
-      <View style={settingsStyles.container}>
+    <SafeAreaView style={styles.safeArea}>
+      <LinearGradient
+        colors={colors.gradients.background}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0, y: 1 }}
+        style={styles.container}
+      >
         {/* HEADER */}
-        <View style={settingsStyles.header}>
-          <View style={settingsStyles.titleContainer}>
-            <View style={settingsStyles.iconContainer}>
+        <View style={styles.header}>
+          <View style={styles.titleContainer}>
+            <LinearGradient
+              colors={colors.gradients.primary}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.iconContainer}
+            >
               <Ionicons name="settings" size={28} color="#ffffff" />
-            </View>
-            <Text style={settingsStyles.title}>Settings</Text>
+            </LinearGradient>
+            <Text style={styles.title}>Settings</Text>
           </View>
         </View>
 
         <ScrollView
-          style={settingsStyles.scrollView}
-          contentContainerStyle={settingsStyles.content}
+          style={styles.scrollView}
+          contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
         >
           <ProgressStats />
           <Preferences />
           <DangerZone />
         </ScrollView>
-      </View>
+      </LinearGradient>
     </SafeAreaView>
   );
 };
+
 export default SettingsScreen;
 
-const createSettingsStyles = (colors: ColorScheme) => {
-  return {
-    container: {
+const createSettingsStyles = (colors: ColorScheme) =>
+  StyleSheet.create({
+    safeArea: {
       flex: 1,
       backgroundColor: colors.bg,
     },
-    safeArea: {
+    container: {
       flex: 1,
     },
     header: {
@@ -66,7 +75,6 @@ const createSettingsStyles = (colors: ColorScheme) => {
       justifyContent: "center" as const,
       alignItems: "center" as const,
       marginRight: 16,
-      backgroundColor: colors.primary,
     },
     title: {
       fontSize: 32,
@@ -82,5 +90,4 @@ const createSettingsStyles = (colors: ColorScheme) => {
       gap: 20,
       paddingBottom: 120,
     },
-  };
-};
+  });

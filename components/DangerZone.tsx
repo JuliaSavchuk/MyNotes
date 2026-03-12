@@ -1,36 +1,59 @@
+import { api } from "@/convex/_generated/api";
 import useTheme, { ColorScheme } from "@/hooks/useTheme";
 import { Ionicons } from "@expo/vector-icons";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import { useMutation } from "convex/react";
+import { Alert, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 const DangerZone = () => {
   const { colors } = useTheme();
+  const styles = createSettingsStyles(colors);
 
-  const settingsStyles = createSettingsStyles(colors);
-
-  // TODO: Add reset app functionality
+  const clearAllNotes = useMutation(api.notes.clearAllNotes);
 
   const handleResetApp = async () => {
-    // TODO: Implement reset app functionality
+    Alert.alert(
+      "Reset App",
+      "Are you sure you want to delete all notes? This action cannot be undone.",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete All",
+          style: "destructive",
+          onPress: async () => await clearAllNotes(),
+        },
+      ]
+    );
   };
 
   return (
-    <View style={settingsStyles.section}>
-      <Text style={settingsStyles.sectionTitleDanger}>Danger Zone</Text>
+    <LinearGradient
+      colors={colors.gradients.danger}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={styles.section}
+    >
+      <Text style={styles.sectionTitleDanger}>Danger Zone</Text>
 
       <TouchableOpacity
-        style={[settingsStyles.actionButton, { borderBottomWidth: 0 }]}
+        style={[styles.actionButton, { borderBottomWidth: 0 }]}
         onPress={handleResetApp}
         activeOpacity={0.7}
       >
-        <View style={settingsStyles.actionLeft}>
-          <View style={settingsStyles.actionIcon}>
+        <View style={styles.actionLeft}>
+          <LinearGradient
+            colors={[colors.gradients.danger[1], colors.gradients.danger[0]]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.actionIcon}
+          >
             <Ionicons name="trash" size={18} color="#ffffff" />
-          </View>
-          <Text style={settingsStyles.actionTextDanger}>Reset App</Text>
+          </LinearGradient>
+          <Text style={styles.actionTextDanger}>Reset App</Text>
         </View>
-        <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+        <Ionicons name="chevron-forward" size={18} color={"#fff"} />
       </TouchableOpacity>
-    </View>
+    </LinearGradient>
   );
 };
 
@@ -39,12 +62,11 @@ export default DangerZone;
 const createSettingsStyles = (colors: ColorScheme) =>
   StyleSheet.create({
     section: {
-      backgroundColor: colors.surface,
       borderRadius: 16,
       padding: 20,
-      shadowColor: colors.shadow,
+      shadowColor: colors.danger,
       shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.1,
+      shadowOpacity: 0.2,
       shadowRadius: 8,
       elevation: 3,
     },
@@ -52,7 +74,7 @@ const createSettingsStyles = (colors: ColorScheme) =>
       fontSize: 18,
       fontWeight: "700" as const,
       marginBottom: 16,
-      color: colors.danger,
+      color: "#fff",
     },
     actionButton: {
       flexDirection: "row" as const,
@@ -60,7 +82,7 @@ const createSettingsStyles = (colors: ColorScheme) =>
       justifyContent: "space-between" as const,
       paddingVertical: 12,
       borderBottomWidth: 1,
-      borderBottomColor: colors.border,
+      borderBottomColor: "rgba(255,255,255,0.2)",
     },
     actionLeft: {
       flexDirection: "row" as const,
@@ -73,11 +95,10 @@ const createSettingsStyles = (colors: ColorScheme) =>
       borderRadius: 10,
       justifyContent: "center" as const,
       alignItems: "center" as const,
-      backgroundColor: colors.danger,
     },
     actionTextDanger: {
       fontSize: 16,
       fontWeight: "600" as const,
-      color: colors.danger,
+      color: "#fff",
     },
   });
